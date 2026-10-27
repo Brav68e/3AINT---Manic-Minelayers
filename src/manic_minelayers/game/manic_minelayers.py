@@ -52,7 +52,7 @@ class ManicMineLayers:
         return moves
 
 
-    # From this point, the code is for displaying the board using Tkinter.
+    # From this point, the code is for displaying the board using Tkinter. A mettre dans --> board_view.py
 
 
     def draw_cross(self, canvas, left, top, right, bottom):
