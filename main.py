@@ -5,22 +5,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src
 
 from manic_minelayers.game import ManicMinelayers
 from manic_minelayers.gui import BoardView
-
-
-class _ClickPlayer:
-    """Temporary ( Human 2.3 )"""
-
-    def __init__(self, view):
-        self.__view = view
-
-    def get_move(self, game):
-        return self.__view.ask_move(game)
+from manic_minelayers.players import Human, MinMax, TerritoryHeuristic
 
 
 def main():
     game = ManicMinelayers(rows=5, cols=10)
     view = BoardView()
-    game.play_game(_ClickPlayer(view), _ClickPlayer(view), view)
+    human = Human(view, "Humain")
+    bot = MinMax("MinMax", depth=4, heuristic=TerritoryHeuristic())
+    game.play_game(human, bot, view)
     view.wait_close()
 
 
