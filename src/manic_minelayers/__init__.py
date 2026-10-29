@@ -1,4 +1,5 @@
 from .game import ManicMinelayers
-from .players import Human, StupidBot, MinMax, MCTS
+from .players import Human, StupideBot, MinMax, MCTS
+from .tournament import Arena
 
-__all__ = ["ManicMinelayers", "Human", "StupidBot", "MinMax", "MCTS", "Arena"]
+__all__ = ["ManicMinelayers", "Human", "StupideBot", "MinMax", "MCTS", "Arena"]
