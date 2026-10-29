@@ -45,30 +45,24 @@ class ManicMinelayers:
     # Read-only access to the state
     # ------------------------------------------------------------------
 
-    @property
-    def rows(self):
+    def get_rows(self):
         return self.__rows
 
-    @property
-    def cols(self):
+    def get_cols(self):
         return self.__cols
 
-    @property
-    def current_player(self):
+    def get_current_player(self):
         return self.__current_player
 
-    @property
-    def winner(self):
+    def get_winner(self):
         """Winning player (1 or 2), or None if the game is not over or is a draw."""
         return self.__winner
 
-    @property
-    def move_count(self):
+    def get_move_count(self):
         """Number of moves played so far (placements included)."""
         return len(self.__history)
 
-    @property
-    def last_move(self):
+    def get_last_move(self):
         """Last move played as (player, from, to), or None."""
         return self.__history[-1] if self.__history else None
 
