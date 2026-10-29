@@ -1,7 +1,7 @@
 from .human import Human
 from .mcts import MCTS
 from .minmax import MinMax
-from .player import player
+from .player import Player
 from .sommet import Sommet
 from .stupidbot import StupideBot
 
