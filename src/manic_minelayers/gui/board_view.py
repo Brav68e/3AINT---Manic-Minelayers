@@ -79,17 +79,17 @@ class BoardView:
         if self.__closed:
             return
         size = self.__cell_size
-        if self.__canvas_size != (game.rows, game.cols):
-            self.__canvas_size = (game.rows, game.cols)
-            self.__canvas.configure(width=game.cols * size + 1, height=game.rows * size + 1)
+        if self.__canvas_size != (game.get_rows(), game.get_cols()):
+            self.__canvas_size = (game.get_rows(), game.get_cols())
+            self.__canvas.configure(width=game.get_cols() * size + 1, height=game.get_rows() * size + 1)
 
         self.__canvas.delete("all")
         highlight = set(highlight or [])
-        last = game.last_move
+        last = game.get_last_move()
         last_cells = set() if last is None else {last[2]} | ({last[1]} if last[1] is not None else set())
 
-        for row in range(game.rows):
-            for col in range(game.cols):
+        for row in range(game.get_rows()):
+            for col in range(game.get_cols()):
                 self.__draw_cell(game, row, col, (row, col) in highlight, (row, col) in last_cells)
 
         self.__status.configure(text=self.__status_text(game))
@@ -135,10 +135,10 @@ class BoardView:
 
     def __status_text(self, game):
         if game.is_over():
-            if game.winner is None:
+            if game.get_winner() is None:
                 return "Match nul !"
-            return f"{self.PLAYER_NAMES[game.winner]} a gagné !"
-        name = self.PLAYER_NAMES[game.current_player]
+            return f"{self.PLAYER_NAMES[game.get_winner()]} a gagné !"
+        name = self.PLAYER_NAMES[game.get_current_player()]
         if game.is_placement_phase():
             return f"{name} : placez votre pion"
         return f"{name} : à vous de jouer"
