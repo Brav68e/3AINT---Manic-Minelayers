@@ -146,6 +146,13 @@ class BoardView:
     def show_result(self, game):
         self.display(game)
 
+    def show_thinking(self, iterations):
+        """Display MCTS progress in the status text."""
+        if self.__closed:
+            return
+        self.__status.configure(text=f"MCTS réfléchit... {iterations} simulations")
+        self.__root.update_idletasks()
+
     # ------------------------------------------------------------------
     # Interaction
     # ------------------------------------------------------------------
