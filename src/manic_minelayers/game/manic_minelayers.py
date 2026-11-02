@@ -21,8 +21,7 @@ class ManicMinelayers:
     MARK = -1
     PLAYER_1 = 1
     PLAYER_2 = 2
-
-    # Knight moves: two cells in one direction and one cell orthogonally.
+    
     KNIGHT_MOVES = (
         (-2, -1), (-2, 1), (2, -1), (2, 1),
         (-1, -2), (-1, 2), (1, -2), (1, 2),
