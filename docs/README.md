@@ -2,26 +2,6 @@
 
 Bienvenue dans le dossier de documentation technique du projet **Manic Minelayers**.
 
-Cette documentation a été rédigée conformément au cahier des charges officiel (sections 1, 2.1 à 2.9, et section 3 - Le rendu).
-
----
-
-## 📑 Document Principal Complet
-
-Pour consulter la documentation technique intégrale en un seul document d'un seul tenant :
-👉 **[Documentation Technique Complète (DOCUMENTATION_TECHNIQUE.md)](DOCUMENTATION_TECHNIQUE.md)**
-
-Ce document maître détaille :
-- L'ensemble des structures de données choisies et leur complexité.
-- La liste exhaustive des attributs et méthodes de chaque classe.
-- Le fonctionnement précis des algorithmes (MinMax, Alpha-Bêta, UCT, MCTS).
-- Les trois heuristiques (Mobilité, Territoire/Voronoï, Agressivité).
-- La tactique gloutonne (sous-partie 2.7).
-- Les résultats statistiques complets du tournoi d'IA (100 et 50 parties).
-- L'étude de l'avantage du premier joueur (*First-Move Advantage*).
-- Les perspectives bonus (rollout guidé, adaptation 3 joueurs).
-
----
 
 ## 📚 Documentation Thématiques Détaillés
 
@@ -40,12 +20,9 @@ Pour une navigation modulaire par sujet, la documentation est également découp
    *Élagage Alpha-Bêta, ordonnancement dynamique des coups, biais de profondeur, et détail mathématique des trois heuristiques (`MobilityHeuristic`, `TerritoryHeuristic`, `AggressiveHeuristic`).*
 
 5. **[Doc 5 — Modélisation de l'Arborescence & MCTS](5_sommet_et_mcts.md)**  
-   *Classe récursive `Sommet`, formule de sélection UCB1/UCT, gestion de la température, phases MCTS (sélection, expansion, simulation, rétropropagation).*
+   *Classe récursive `Sommet`, formule de sélection, gestion de la température, phases MCTS (sélection, expansion, simulation, rétropropagation).*
 
 6. **[Doc 6 — Concours d'IA & Analyse Statistique](6_tournoi_et_statistiques.md)**  
    *Classe `Arena`, neutralisation du biais d'initiative, résultats des confrontations sur 100 parties, étude du First-Move Advantage et passage à l'échelle.*
-
-7. **[Doc 7 — Bonus & Perspectives d'Évolution](7_bonus_et_extensions.md)**  
-   *Rollout MCTS informé par l'approche gloutonne, adaptation des règles et de MinMax ($\text{Max}^n$) / MCTS à trois joueurs, standard de compétition.*
 
 ---

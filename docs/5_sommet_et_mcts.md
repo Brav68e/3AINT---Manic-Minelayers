@@ -35,13 +35,6 @@ $$\text{UCT}(i) = \frac{W_i}{N_i} + C \cdot \sqrt{\frac{\ln(N_p)}{N_i}}$$
 - $C$ : **Température** (constante d'exploration). Par défaut $C = \sqrt{2} \approx 1.414$.
 - Si un enfant n'a jamais été visité ($N_i = 0$), sa valeur UCT est fixée à $+\infty$.
 
-```python
-def uct_value(self, temperature):
-    if self.__visits == 0:
-        return float("inf")
-    exploration = math.sqrt(math.log(self.__parent.get_visits()) / self.__visits)
-    return self.get_mean_score() + temperature * exploration
-```
 
 ### 1.3 Méthodes Clés de la Classe `Sommet`
 - `expand() -> Sommet` : Dépile un coup inexploré de `__untried_moves`, joue le coup sur un clone du jeu, crée l'enfant `Sommet`, l'ajoute à `__children` et le retourne.
@@ -74,27 +67,10 @@ sequenceDiagram
 
 ### 2.1 Les 4 Étapes Détaillées
 
-1. **Sélection** : En partant de la racine, on descend dans l'arbre tant que les nœuds sont saturés (pleinement développés) et non terminaux en choisissant l'enfant avec le meilleur score UCT :
-   ```python
-   node = root
-   while not node.is_terminal():
-       if not node.is_fully_expanded():
-           node = node.expand()
-           break
-       node = node.best_child(self.__temperature)
-   ```
+1. **Sélection** : En partant de la racine, on descend dans l'arbre tant que les nœuds sont saturés (pleinement développés) et non terminaux en choisissant l'enfant avec le meilleur score UCT.
 2. **Expansion** : Si le nœud sélectionné n'est pas terminal et possède des coups non explorés, un nouvel enfant est créé par `node.expand()`.
-3. **Simulation (Rollout)** : Depuis l'état du nouveau nœud, une partie fictive est déroulée jusqu'à la fin en jouant des coups légaux tirés uniformément au hasard :
-   ```python
-   simulation = node.get_game()
-   while not simulation.is_over():
-       simulation.play(random.choice(simulation.legal_moves()))
-   ```
+3. **Simulation** : Depuis l'état du nouveau nœud, une partie fictive est déroulée jusqu'à la fin en jouant des coups légaux tirés uniformément au hasard.
 4. **Rétropropagation** : Le vainqueur `simulation.get_winner()` est remonté le long de la branche :
-   ```python
-   node.backpropagate(simulation.get_winner())
-   ```
-
 ---
 
 ## 3. Paramètres de Configuration

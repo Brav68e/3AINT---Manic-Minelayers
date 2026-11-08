@@ -15,36 +15,12 @@ Dans un jeu à deux joueurs à somme nulle et information parfaite, chaque joueu
 
 ---
 
-## 2. Élagage Alpha-Bêta ($\alpha$-$\beta$ Pruning)
+## 2. Élagage Alpha-Bêta ($\alpha$-$\beta$)
 
-L'exploration brute de l'arbre est soumise à une explosion combinatoire en $O(b^d)$, où $b \le 8$ est le facteur de branchement et $d$ la profondeur. L'élagage Alpha-Bêta permet de couper les branches superflues sans modifier la valeur finale calculée :
+L'exploration brute de l'arbre est soumise à une explosion combinatoire d'une complexité élevée. L'élagage Alpha-Bêta est une forme d'optimisation permettant de couper les branches superflues sans modifier la valeur finale calculée :
 - $\alpha$ : Valeur minimale garantie pour le joueur maximisant.
 - $\beta$ : Valeur maximale tolérée par le joueur minimisant.
 
-### 2.1 Conditions de Coupure
-1. **Coupure Bêta (au niveau Max)** : Si la valeur évaluée d'un sous-arbre dépasse $\beta$, le joueur Min en amont évitera obligatoirement cette branche. La boucle s'interrompt immédiatement (`break`).
-2. **Coupure Alpha (au niveau Min)** : Si la valeur évaluée descend en dessous de $\alpha$, le joueur Max en amont dispose déjà d'un coup plus avantageux ailleurs. La boucle s'interrompt immédiatement (`break`).
-
-```python
-if maximizing:
-    value = -float("inf")
-    for move in self.__ordered_moves():
-        game.play(move)
-        value = max(value, self.__alphabeta(depth - 1, alpha, beta, False))
-        game.undo()
-        alpha = max(alpha, value)
-        if alpha >= beta:
-            break  # Coupure Bêta
-else:
-    value = float("inf")
-    for move in self.__ordered_moves():
-        game.play(move)
-        value = min(value, self.__alphabeta(depth - 1, alpha, beta, True))
-        game.undo()
-        beta = min(beta, value)
-        if alpha >= beta:
-            break  # Coupure Alpha
-```
 
 ---
 
@@ -55,7 +31,8 @@ Au lieu de cloner l'objet `ManicMinelayers` à chaque récursion, `MinMax` utili
 - Il joue un coup avec `game.play(move)`.
 - Il appelle récursivement l'évaluation du sous-nœud.
 - Il annule instantanément le coup avec `game.undo()`.
-Cette approche supprime toute allocation dynamique lourde et accélère considérablement l'exploration.
+
+Cette approche supprime toute allocation dynamique lourde et accélère considérablement l'exploration. C'est également très utile pour éviter les problèmes de gestions de variables (style effet de bord -_-)
 
 ### 3.2 Biais de Profondeur sur les Nœuds Terminaux
 Pour distinguer une victoire immédiate d'une victoire lointaine :
@@ -109,15 +86,10 @@ classDiagram
 
 ### 4.1 Heuristique 1 : Mobilité Locale (`MobilityHeuristic`)
 
-- **Principe** : Différence instantanée de mobilité entre les deux joueurs.
-- **Formule mathématique** :
-  $$\text{Score}_{\text{Mobility}}(S, P) = |M(P)| - |M(\text{Opp})|$$
-  où $M(P) = \text{available\_moves}(P)$ désigne les coups disponibles pour $P$, et $\text{Opp} = \text{opponent}(P)$.
-- **Intérêt** :
-  - Calcul instantané ($O(1)$).
-  - Pousse le joueur à conserver des échappatoires tout en étouffant le pion adverse.
+- **Principe** : Différence instantanée de mobilité entre les deux joueurs. Vise à maximiser les options de mouvements (reprend le concept de `Greedy`)
+- **Intérêt** : Pousse le joueur à conserver des échappatoires.
 
-### 4.2 Heuristique 2 : Territoire / Partition de Voronoï (`TerritoryHeuristic`)
+### 4.2 Heuristique 2 : Territoire (`TerritoryHeuristic`)
 
 - **Principe** : Évaluation globale de l'espace contrôlé sur l'ensemble de la grille.
 - **Algorithme** :
@@ -138,21 +110,13 @@ classDiagram
          return distances
      ```
   2. Chaque case vide $c$ est attribuée au joueur qui peut l'atteindre strictement le premier :
-     $$\text{Propriétaire}(c) = \begin{cases}
-     P & \text{si } d(P, c) < d(\text{Opp}, c) \\
-     \text{Opp} & \text{si } d(\text{Opp}, c) < d(P, c)
-     \end{cases}$$
-  3. Le score final est le différentiel de cases contrôlées :
-     $$\text{Score}_{\text{Territory}}(S, P) = |\{c \mid \text{Propriétaire}(c) = P\}| - |\{c \mid \text{Propriétaire}(c) = \text{Opp}\}|$$
+  3. Le score final est le différentiel de cases contrôlées : On cherche à maximiser notre présence sur l'ensemble du plateau
 - **Intérêt** :
-  - Détecte l'enfermement avant même qu'il ne se produise.
   - Incite le cavalier à scinder la grille en deux pour s'adjuger la plus grande zone libre.
 
 ### 4.3 Heuristique 3 (Bonus) : Mobilité Agressive (`AggressiveHeuristic`)
 
 - **Principe** : Variateur de mobilité accordant une priorité prépondérante à l'étouffement adverse.
-- **Formule mathématique** :
-  $$\text{Score}_{\text{Aggressive}}(S, P) = |M(P)| - w \cdot |M(\text{Opp})| \quad (\text{avec } w = 3)$$
 - **Intérêt** :
   - Joueur prédateur cherchant à bloquer l'adversaire à tout prix.
-  - Redoutable contre les joueurs passifs, mais risqué face à un algorithme MCTS capable de contourner ses attaques téméraires.
+  - Redoutable contre les joueurs passifs, mais risqué face à un algorithme plus réfléchit capable de contourner ses attaques téméraires.

@@ -43,48 +43,26 @@ Pendant cette phase d'introduction :
 
 Dès que les deux pions sont placés, les joueurs déplacent alternativement leur pion unique selon la marche du **cavalier d'échecs** (saut en « L ») :
 - Deux cases dans une direction cardinale (horizontale ou verticale), puis une case dans la direction orthogonale.
-- Un déplacement depuis $(r, c)$ vers $(r', c')$ est licite si et seulement si :
-  1. La destination est dans les limites du plateau : $0 \le r' < m$ et $0 \le c' < n$.
-  2. La destination est vide : $\text{board}[r'][c'] = \text{EMPTY}$.
-  3. L'écart respecte la métrique du cavalier :
-     $$(|r' - r| = 2 \text{ et } |c' - c| = 1) \quad \text{ou} \quad (|r' - r| = 1 \text{ et } |c' - c| = 2)$$
+- Il va de soit que la case de destination doit être compris dans le plateau et ne comporte aucun pion ou mine. 
 
-Le vecteur de déplacement $(\Delta r, \Delta c)$ appartient à l'ensemble fini des 8 mouvements relatifs :
+D'un point de vue code, on représente l'ensemble des déplacements comme suit :
 $$\mathcal{M}_{\text{cavalier}} = \{ (-2, -1), (-2, +1), (+2, -1), (+2, +1), (-1, -2), (-1, +2), (+1, -2), (+1, +2) \}$$
 
-> **Note importante** : Le cavalier n'est pas bloqué par les obstacles intermédiaires. Il « saute » directement de sa case de départ à sa case d'arrivée.
+> **Note importante** : Le cavalier n'est pas bloqué par les obstacles intermédiaires. Il « saute » directement de sa case de départ à sa case d'arrivée comme dans un jeu d'échec.
 
 ---
 
 ## 5. Marquage Irréversible des Cases (Mines)
 
-La règle clé qui confère au jeu sa dimension d'épuisement spatial est le **dépôt de mines** :
-- Lorsqu'un pion quitte sa case courante $(r, c)$ pour rejoindre $(r', c')$, la case d'origine $(r, c)$ devient immédiatement une **case marquée** (`MARK = -1`).
-- Les marques déposées par le Joueur 1 et le Joueur 2 sont **strictement identiques**.
-- Une fois marquée, une case ne redevient jamais vide : aucun pion ne pourra plus jamais s'y poser jusqu'à la fin de la partie.
-- À chaque tour de jeu complet (un coup de chaque joueur), deux cases supplémentaires du plateau sont définitivement neutralisées.
+Lorsqu'un pion quitte sa case courante $(r, c)$ pour rejoindre $(r', c')$, la case d'origine $(r, c)$ devient immédiatement une **case marquée** (`MARK = -1`).
+Les marques déposées par le Joueur 1 et le Joueur 2 sont **strictement identiques**.
+Une fois marquée, une case ne redevient jamais vide : aucun pion ne pourra plus jamais s'y poser jusqu'à la fin de la partie.
 
 ---
 
-## 6. Conditions de Victoire, Défaite et Match Nul
+## 6. Synthèse Visuelle des États
 
-La détection de fin de partie est immédiate après chaque déplacement :
-- Soit $P_{\text{actif}}$ le joueur qui vient d'effectuer son coup.
-- Soit $P_{\text{suivant}} = \text{opponent}(P_{\text{actif}})$ le joueur adverse dont c'est le tour.
-
-### 6.1 Victoire
-Si $P_{\text{suivant}}$ n'a **aucun coup légal disponible** ($\text{legal\_moves} = \emptyset$) ET que $P_{\text{actif}}$ dispose encore d'au moins un coup licite s'il devait rejouer, alors :
-$$\text{Vainqueur} = P_{\text{actif}}$$
-Le joueur ayant bloqué son adversaire tout en conservant du mouvement l'emporte.
-
-### 6.2 Match Nul
-Si $P_{\text{suivant}}$ est bloqué ET que $P_{\text{actif}}$ est également bloqué (aucun déplacement disponible depuis sa position d'arrivée), alors :
-$$\text{Résultat} = \text{Match Nul (Draw)}$$
-Aucun des deux joueurs ne marque de victoire.
-
----
-
-## 7. Synthèse Visuelle des États
+Voici un exemple de partie en représentation console (similaire au debug présent dans le code) pour mieux comprendre une partie.
 
 ```text
 Grille 5x10 en cours de partie :

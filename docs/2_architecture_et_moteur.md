@@ -4,21 +4,13 @@ Ce document présente l'architecture logicielle globale du projet, les choix de 
 
 ---
 
-## 1. Principes de Conception & Encapsulation Stricte
-
-Conformément au cahier des charges :
-> *« Une approche orientée objet est obligatoire et le principe d'encapsulation devra être scrupuleusement respecté. Dans le cas contraire le projet sera directement ajourné. »*
+## 1. Encapsulation Stricte & convention de développment
 
 ### 1.1 Protection des Données Membres
-Tous les attributs de toutes les classes sont définis comme **strictement privés** au sens de Python, en utilisant le préfixe à double soulignement (`__`). Cela active le mécanisme de renommage d'attributs (*name mangling*) qui empêche l'accès accidentel ou direct depuis l'extérieur.
+Tous les attributs de toutes les classes sont définis comme **strictement privés** au sens de Python, en utilisant le préfixe à double underscore (`__`). Cela empêche l'accès accidentel ou direct depuis l'extérieur de l'objet.
 
-### 1.2 Interfaces Publiques Immuables et Défensives
-- Aucune donnée mutable n'est exposée telle quelle. Par exemple, la méthode `board()` de `ManicMinelayers` convertit la matrice interne en un `tuple` de `tuples` :
-  ```python
-  def board(self):
-      return tuple(tuple(row) for row in self.__board)
-  ```
-  Un appelant extérieur (comme une IA ou une heuristique) ne peut en aucun cas altérer les cellules de la grille en écrivant `game.board()[r][c] = ...`.
+### 1.2 Décorateur et méthode d'accès aux attributs
+Lorsque l'on souhaite récupérer un attribut il est recommendé d'utiliser un accès direct à l'attribut comme le veut la convention en python. Pour définir au mieux le comportement lors d'interaction, des getters / setters sont disponibles et déclenchés lors de l'accès direct aux attributs. Pour cela, regarder dans le code les décorateurs `@getter` et `@setter`.
 
 ### 1.3 Intégration Systématique d'une Instance de `ManicMinelayers`
 Chaque joueur (qu'il soit humain, aléatoire, glouton, MinMax ou MCTS) ainsi que les sommets de l'arborescence contiennent au minimum une instance privée de la classe `ManicMinelayers` :
@@ -71,33 +63,33 @@ Située dans le fichier [`src/manic_minelayers/game/manic_minelayers.py`](../src
 
 ### 2.3 Table Complète des Méthodes
 
-| Méthode | Paramètres | Retour | Complexité | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `__init__` | `rows=5, cols=10` | `None` | $O(m \times n)$ | Initialise le plateau vide et les structures. |
-| `get_rows` | aucun | `int` | $O(1)$ | Retourne la hauteur $m$. |
-| `get_cols` | aucun | `int` | $O(1)$ | Retourne la largeur $n$. |
-| `get_current_player` | aucun | `int` | $O(1)$ | Retourne l'identifiant du joueur actif. |
-| `get_winner` | aucun | `Optional[int]`| $O(1)$ | Retourne le gagnant ($1$, $2$ ou `None`). |
-| `get_move_count` | aucun | `int` | $O(1)$ | Nombre de demi-coups joués. |
-| `get_last_move` | aucun | `Optional[tuple]` | $O(1)$ | Dernier coup joué `(joueur, départ, arrivée)`. |
-| `opponent` | `player: int` (static) | `int` | $O(1)$ | Retourne l'adversaire ($1 \leftrightarrow 2$). |
-| `is_over` | aucun | `bool` | $O(1)$ | Indique si la partie est terminée. |
-| `is_draw` | aucun | `bool` | $O(1)$ | Indique si le résultat est un match nul. |
-| `is_inside` | `row: int, col: int` | `bool` | $O(1)$ | Vérifie si la case est dans les limites. |
-| `cell` | `row: int, col: int` | `int` | $O(1)$ | Retourne la valeur de la case. |
-| `is_empty` | `row: int, col: int` | `bool` | $O(1)$ | Indique si la case est valide et vide. |
-| `board` | aucun | `tuple` | $O(m \times n)$ | Copie immuable de la grille. |
-| `position` | `player: int` | `Optional[tuple]`| $O(1)$ | Coordonnées actuelles du pion. |
-| `start_column` | `player: int` | `int` | $O(1)$ | Colonne de départ ($0$ ou $n-1$). |
-| `is_placement_phase` | aucun | `bool` | $O(1)$ | Vrai si le pion du joueur actif n'est pas posé. |
-| `state_key` | aucun | `tuple` | $O(m \times n)$ | Clé immuable hachable de l'état. |
-| `available_moves` | `player: int` | `list[tuple]` | $O(1)$ | Liste des coups licites d'un joueur. |
-| `legal_moves` | aucun | `list[tuple]` | $O(1)$ | Coups légaux du joueur ayant le trait. |
-| `is_legal` | `move: tuple` | `bool` | $O(1)$ | Vérifie si un coup est autorisé. |
-| `play` | `move: tuple` | `None` | $O(1)$ | Applique un coup et met à jour l'arbitrage. |
-| `undo` | aucun | `None` | $O(1)$ | Annule le dernier coup joué. |
-| `copy` | aucun | `ManicMinelayers` | $O(m \times n)$ | Duplication indépendante ultra-rapide. |
-| `play_game` | `p1, p2, view=None` | `Optional[int]` | Variable | Déroule une partie complète. |
+| Méthode | Paramètres | Return | Description |
+| :--- | :--- | :--- | :--- |
+| `__init__` | `rows=5, cols=10` | `None` | Initialise le plateau vide et les structures. |
+| `get_rows` | aucun | `int` | Retourne la hauteur $m$. |
+| `get_cols` | aucun | `int` | Retourne la largeur $n$. |
+| `get_current_player` | aucun | `int` | Retourne l'identifiant du joueur actif. |
+| `get_winner` | aucun | `Optional[int]` | Retourne le gagnant ($1$, $2$ ou `None`). |
+| `get_move_count` | aucun | `int` | Nombre de demi-coups joués. |
+| `get_last_move` | aucun | `Optional[tuple]` | Dernier coup joué `(joueur, départ, arrivée)`. |
+| `opponent` | `player: int` (static) | `int` | Retourne l'adversaire ($1 \leftrightarrow 2$). |
+| `is_over` | aucun | `bool` | Indique si la partie est terminée. |
+| `is_draw` | aucun | `bool` | Indique si le résultat est un match nul. |
+| `is_inside` | `row: int, col: int` | `bool` | Vérifie si la case est dans les limites. |
+| `cell` | `row: int, col: int` | `int` | Retourne la valeur de la case. |
+| `is_empty` | `row: int, col: int` | `bool` | Indique si la case est valide et vide. |
+| `board` | aucun | `tuple` | Copie immuable de la grille. |
+| `position` | `player: int` | `Optional[tuple]` | Coordonnées actuelles du pion. |
+| `start_column` | `player: int` | `int` | Colonne de départ ($0$ ou $n-1$). |
+| `is_placement_phase` | aucun | `bool` | Vrai si le pion du joueur actif n'est pas posé. |
+| `state_key` | aucun | `tuple` | Clé immuable hachable de l'état. |
+| `available_moves` | `player: int` | `list[tuple]` | Liste des coups licites d'un joueur. |
+| `legal_moves` | aucun | `list[tuple]` | Coups légaux du joueur ayant le trait. |
+| `is_legal` | `move: tuple` | `bool` | Vérifie si un coup est autorisé. |
+| `play` | `move: tuple` | `None` | Applique un coup et met à jour l'arbitrage. |
+| `undo` | aucun | `None` | Annule le dernier coup joué. |
+| `copy` | aucun | `ManicMinelayers` | Duplication indépendante ultra-rapide. |
+| `play_game` | `p1, p2, view=None` | `Optional[int]` | Déroule une partie complète. |
 
 ---
 
@@ -107,7 +99,7 @@ Située dans [`src/manic_minelayers/gui/board_view.py`](../src/manic_minelayers/
 
 ### 3.1 Conception & Découplage
 - La vue n'altère en aucun cas les données du moteur.
-- Elle utilise `tk.Canvas` pour dessiner les formes vectorielles (cases, mines en forme de croix rouge, disques pour les pions avec leur numéro).
+- Elle utilise `tk.Canvas` pour dessiner les différentes formes (cases, mines en forme de croix rouge, disques pour les pions avec leur numéro).
 - Elle intègre un bandeau supérieur affichant le statut de la partie : tour du joueur, attente du placement, victoire ou match nul.
 - Elle reçoit également les notifications de calcul de l'algorithme MCTS via `show_thinking(iterations)` pour informer l'utilisateur du nombre de simulations en temps réel.
 

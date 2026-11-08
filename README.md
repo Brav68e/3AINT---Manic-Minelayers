@@ -2,7 +2,6 @@
 
 ## 📖 Documentation Technique Complète
 La documentation technique détaillée (structures de données, méthodes et attributs de chaque classe, fonctionnement des algorithmes et heuristiques, protocole de tournoi et bonus) est disponible dans le dossier [`docs/`](docs/) :
-- 📄 **[Documentation Technique Intégrale (DOCUMENTATION_TECHNIQUE.md)](docs/DOCUMENTATION_TECHNIQUE.md)** : document de référence complet pour le rendu.
 - 📑 **[Index thématique de la documentation (README.md)](docs/README.md)** : accès modulaire par chapitre.
 
 ---
@@ -17,7 +16,7 @@ Les déplacements s'effectuent à la manière du cavalier aux échecs, c'est-à-
 
 ## 🏛️ Architecture et Modèles Décisionnels
 
-Le système repose sur un moteur central (`ManicMinelayers`) qui orchestre l'état du plateau, la validité des déplacements et le rendu graphique. Autour de ce moteur s'articulent différents profils de joueurs, allant du contrôle humain (`Human`) aux algorithmes d'intelligence artificielle :
+Le système repose sur un moteur central (`ManicMinelayers`) qui orchestre l'état du plateau et la validité des déplacements. Autour de ce moteur s'articulent différents profils de joueurs, allant du contrôle humain (`Human`) aux algorithmes d'intelligence artificielle :
 
 - **StupideBot** : Sélectionne ses coups de manière purement aléatoire parmi les déplacements autorisés.
 - **Greedy** : Adopte une approche gloutonne en évaluant uniquement la qualité immédiate de la position courante (maximisation des degrés de liberté au tour suivant).
@@ -28,4 +27,4 @@ Le système repose sur un moteur central (`ManicMinelayers`) qui orchestre l'ét
 
 ## 📊 Analyse et Expérimentations
 
-Pour observer le comportement des algorithmes en situation réelle et consulter l'ensemble des résultats statistiques du concours d'IA, référez-vous directement au Jupyter Notebook [`src/main.ipynb`](src/main.ipynb) ainsi qu'au [Chapitre 6 du dossier Docs](docs/6_tournoi_et_statistiques.md).
+Pour observer le comportement des algorithmes en situation réelle et consulter l'ensemble des résultats statistiques du concours d'IA, référez-vous directement au Jupyter Notebook [`src/main.ipynb`](src/main.ipynb).
