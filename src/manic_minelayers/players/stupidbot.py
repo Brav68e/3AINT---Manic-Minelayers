@@ -10,7 +10,7 @@ class StupideBot(Player):
         super().__init__(name)
         # Own random generator: a seed makes its games reproducible.
         self.__random = random.Random(seed)
-        self.__game = None  # ManicMinelayers instance: state seen by the player
+        self.__game = None
 
     def get_move(self, game):
         """Return a random legal move (row, col) for the current player."""
